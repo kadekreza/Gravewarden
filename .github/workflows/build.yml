@@ -5,7 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o gravewarden-mod-fase1.zip
+      - run: ls -la && unzip -o '*.zip'
+      - run: test -f build.gradle || cp -r gravewarden-mod/. .
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
