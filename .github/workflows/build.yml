@@ -5,11 +5,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o gravewarden-mod.zip
+      - run: |
+          ls -l *.zip
+          best=$(for z in *.zip; do v=$(unzip -p "$z" gradle.properties 2>/dev/null | sed -n 's/^mod_version=//p' | tr -d '\r'); [ -n "$v" ] && echo "$v|$z"; done | sort -V | tail -1)
+          echo "Dipakai: $best"
+          unzip -o "${best#*|}"
+          echo "VERSI=${best%%|*}" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.12.1' }
       - run: gradle build --stacktrace
       - uses: actions/upload-artifact@v4
-        with: { name: gravewarden-jar, path: build/libs/*.jar }
+        with: { name: "gravewarden-${{ env.VERSI }}", path: build/libs/*.jar }
